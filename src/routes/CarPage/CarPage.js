@@ -28,7 +28,6 @@ const CarPage = () => {
   if (loading) return <div>Завантаження...</div>
   if (!car) return <div>Автомобіль не знайдено</div>
 
-  // Функція для отримання всіх фото
   const getPhotos = () => {
     if (!car.photos) return []
     
@@ -64,7 +63,7 @@ const CarPage = () => {
                   <Image 
                     src={photo} 
                     fluid
-                    style={{ height: '400px', objectFit: 'cover', width: '100%' }}
+                    style={{ height: 'auto', objectFit: 'cover', width: '100%' }}
                     alt={`${car.brand} ${car.model} - фото ${index + 1}`}
                   />
                 </Carousel.Item>
