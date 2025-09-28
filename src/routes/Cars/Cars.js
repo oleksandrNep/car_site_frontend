@@ -1,51 +1,68 @@
 import React from "react"
-import {Container, Col, Row, Card, Button, Image, Text} from "react-bootstrap"
-import CarPage from "../CarPage/CarPage"
+import {Container, Col, Row, Card, Button} from "react-bootstrap"
 import ContextData from "../../context/Data/ContextData"
+import NET from './../../network'
+
 const Cars = () => {
-  const {stateData} = React.useContext(ContextData);
-  console.log(stateData)
+  const {stateData, dispatchData} = React.useContext(ContextData)
+
+  React.useEffect(() => {
+    const fetchCars = async () => {
+      try {
+        const response = await fetch(`${NET.APP_URL}/cars`)
+        if (response.status === 200){
+          const result = await response.json()
+          dispatchData({
+            type: "FETCH_CARS",
+            payload: result
+          })
+        }
+      } catch(e){
+        console.log(e)
+      }
+    }
+    fetchCars()
+  }, [])
+
   return (
     <Container className="h-100">
       <Row className="justify-content-md-center">
-        <Col>
-            <Card style={{ height:'100%' }}>
-              <Card.Img variant="top" src="https://cdn3.riastatic.com/photosnew/auto/photo/bmw_x6__598829138hd.webp" />
-              <Card.Body>
-                <Card.Title>{stateData.text}BMW X6 2020</Card.Title>
-                <Card.Text>
-                  Київ
-                </Card.Text>
-                <Button variant="primary" >Розгорнути об'яву</Button>
-              </Card.Body>
-            </Card>
-        </Col>
-        <Col>
-            <Card style={{ width: '18rem' }}>
-              <Card.Img variant="top" src="https://cdn3.riastatic.com/photosnew/auto/photo/bmw_x6__598829138hd.webp" />
-              <Card.Body>
-                <Card.Title>BMW X6 2020</Card.Title>
-                <Card.Text>
-                  Київ
-                </Card.Text>
-                <Button variant="primary" >Розгорнути об'яву</Button>
-              </Card.Body>
-            </Card>
-        </Col>
-        <Col>
-            <Card style={{ width: '18rem' }}>
-              <Card.Img variant="top" src="https://cdn3.riastatic.com/photosnew/auto/photo/bmw_x6__598829138hd.webp" />
-              <Card.Body>
-                <Card.Title>BMW X6 2020</Card.Title>
-                <Card.Text>
-                  Київ
-                </Card.Text>
-                <Button variant="primary" >Розгорнути об'яву</Button>
-              </Card.Body>
-            </Card>
-        </Col>
+        {stateData.cars && stateData.cars.length > 0 ? (
+          stateData.cars.map((car) => (
+            <Col key={car.id} xs={12} md={6} lg={4} className="mb-4">
+              <Card style={{ height: '100%' }}>
+                <Card.Img 
+                  variant="top" 
+                  src="https://cdn3.riastatic.com/photosnew/auto/photo/bmw_x6__598829138hd.webp" 
+                  style={{ height: '200px', objectFit: 'cover' }}
+                />
+                <Card.Body className="d-flex flex-column">
+                  <Card.Title>
+                    {car.brand} {car.model} {car.year}
+                  </Card.Title>
+                  <Card.Text>
+                    <strong>Ціна: ${car.price}</strong>
+                  </Card.Text>
+                  <Card.Text className="flex-grow-1">
+                    {car.description && car.description.length > 100 
+                      ? `${car.description.substring(0, 100)}...` 
+                      : car.description}
+                  </Card.Text>
+                  <Button variant="primary" className="mt-auto">
+                    Розгорнути об'яву
+                  </Button>
+                </Card.Body>
+              </Card>
+            </Col>
+          ))
+        ) : (
+          <Col>
+            <p>Немає доступних автомобілів</p>
+          </Col>
+        )}
       </Row>
     </Container>
   )
 }
+
 export default Cars
