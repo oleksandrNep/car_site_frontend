@@ -6,6 +6,27 @@ import NET from './../../network'
 
 const Cars = () => {
   const {stateData, dispatchData} = React.useContext(ContextData)
+  const [exchangeRate, setExchangeRate] = React.useState(null)
+
+  React.useEffect(() => {
+    const fetchExchangeRate = async () => {
+      try {
+        const response = await fetch(`${NET.APP_URL}/api/exchange-rate`)
+        if (response.ok) {
+          const result = await response.json()
+          setExchangeRate(result.usd_rate)
+        }
+      } catch (e) {
+        console.log('Помилка отримання курсу:', e)
+      }
+    }
+    fetchExchangeRate()
+  }, [])
+
+  const convertPrice = (priceUsd) => {
+    if (!exchangeRate) return null
+    return (priceUsd * exchangeRate).toFixed(0)
+  }
 
   React.useEffect(() => {
     const fetchCars = async () => {
@@ -54,7 +75,10 @@ const getFirstPhoto = (car) => {
                     {car.brand} {car.model} {car.year}
                   </Card.Title>
                   <Card.Text>
-                    <strong>Ціна: ${car.price}</strong>
+                    <strong>Ціна: ${car.price}
+                    {convertPrice(car.price) && (
+                      <> = {convertPrice(car.price)} грн</>
+                    )}</strong>
                   </Card.Text>
                   <Card.Text className="flex-grow-1">
                     {car.description && car.description.length > 100 

@@ -7,6 +7,27 @@ const CarPage = () => {
   const { id } = useParams()
   const [car, setCar] = React.useState(null)
   const [loading, setLoading] = React.useState(true)
+  const [exchangeRate, setExchangeRate] = React.useState(null)
+
+  React.useEffect(() => {
+    const fetchExchangeRate = async () => {
+      try {
+        const response = await fetch(`${NET.APP_URL}/api/exchange-rate`)
+        if (response.ok) {
+          const result = await response.json()
+          setExchangeRate(result.usd_rate)
+        }
+      } catch (e) {
+        console.log('Помилка отримання курсу:', e)
+      }
+    }
+    fetchExchangeRate()
+  }, [])
+
+  const convertPrice = (priceUsd) => {
+    if (!exchangeRate) return null
+    return (priceUsd * exchangeRate).toFixed(0)
+  }
 
   React.useEffect(() => {
     const fetchCar = async () => {
@@ -86,6 +107,7 @@ const CarPage = () => {
               <p><strong>Модель:</strong> {car.model}</p>
               <p><strong>Рік:</strong> {car.year}</p>
               <p><strong>Ціна:</strong> ${car.price}</p>
+              <p><strong>Ціна: </strong>{convertPrice(car.price) && (<>{convertPrice(car.price)} грн</>)}</p>
             </Card.Body>
           </Card>
 
