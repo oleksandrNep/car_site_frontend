@@ -1,25 +1,107 @@
-import { Carousel, Image,Row, Col, Container } from "react-bootstrap"
+import React from "react"
+import { useParams } from "react-router-dom"
+import { Carousel, Image, Row, Col, Container, Card, Button } from "react-bootstrap"
+import NET from './../../network'
+
 const CarPage = () => {
+  const { id } = useParams()
+  const [car, setCar] = React.useState(null)
+  const [loading, setLoading] = React.useState(true)
+
+  React.useEffect(() => {
+    const fetchCar = async () => {
+      try {
+        const response = await fetch(`${NET.APP_URL}/cars/${id}`)
+        if (response.status === 200) {
+          const result = await response.json()
+          setCar(result)
+        }
+      } catch (e) {
+        console.log(e)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchCar()
+  }, [id])
+
+  if (loading) return <div>Завантаження...</div>
+  if (!car) return <div>Автомобіль не знайдено</div>
+
+  // Функція для отримання всіх фото
+  const getPhotos = () => {
+    if (!car.photos) return []
+    
+    return [
+      car.photos.photo1, 
+      car.photos.photo2, 
+      car.photos.photo3, 
+      car.photos.photo4,
+      car.photos.photo5, 
+      car.photos.photo6, 
+      car.photos.photo7, 
+      car.photos.photo8
+    ].filter(photo => photo !== null && photo !== '')
+  }
+
+  const photos = getPhotos()
+
   return (
-    <Container>
+    <Container className="my-4">
+      <Row className="mb-4">
+        <Col>
+          <h1>{car.brand} {car.model} {car.year}</h1>
+          <h3 className="text-primary">${car.price}</h3>
+        </Col>
+      </Row>
+
       <Row>
-        <Col md="2">Logo</Col>
-        <Col md="8">Text</Col>
+        <Col md={8}>
+          {photos.length > 0 ? (
+            <Carousel data-interval="false" className="mb-4">
+              {photos.map((photo, index) => (
+                <Carousel.Item key={index}>
+                  <Image 
+                    src={photo} 
+                    fluid
+                    style={{ height: '400px', objectFit: 'cover', width: '100%' }}
+                    alt={`${car.brand} ${car.model} - фото ${index + 1}`}
+                  />
+                </Carousel.Item>
+              ))}
+            </Carousel>
+          ) : (
+            <div className="text-center p-5 border rounded">
+              <p>Фото відсутні</p>
+            </div>
+          )}
+        </Col>
+
+        <Col md={4}>
+          <Card>
+            <Card.Header>
+              <h5>Інформація про авто</h5>
+            </Card.Header>
+            <Card.Body>
+              <p><strong>Марка:</strong> {car.brand}</p>
+              <p><strong>Модель:</strong> {car.model}</p>
+              <p><strong>Рік:</strong> {car.year}</p>
+              <p><strong>Ціна:</strong> ${car.price}</p>
+            </Card.Body>
+          </Card>
+
+          <Card className="mt-3">
+            <Card.Header>
+              <h5>Опис</h5>
+            </Card.Header>
+            <Card.Body>
+              <p>{car.description}</p>
+            </Card.Body>
+          </Card>
+        </Col>
       </Row>
-      <Row h-50>
-        <Col md="8"><Carousel data-interval="false">
-        <Carousel.Item index = "0">
-          <Image h-50 src = "https://cdn.motor1.com/images/mgl/m6K7e/s1/bmw-e30-m3-by-redux.jpg" />
-        </Carousel.Item>
-        <Carousel.Item>
-          <Image h-50 src = "https://classicsworld.co.uk/wp-content/uploads/sites/6/2021/09/IMG_9606.jpg" />
-        </Carousel.Item>
-      </Carousel>
-      </Col>
-        <Col md="8">Text</Col>
-      </Row>
-      
     </Container>
   )
 }
+
 export default CarPage

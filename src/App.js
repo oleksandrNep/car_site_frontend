@@ -23,6 +23,7 @@ function App() {
           <Route path="/" exact element={<Cars/>}/>
           {/* <Route path="/CarPage/:id" element={<CarPage/>}/> */}
           <Route path="/CarPage" element={<CarPage/>}/>
+          <Route path="/car/:id" element={<CarPage />} />
         </Routes>
       </ContextData.Provider>
     </Container>

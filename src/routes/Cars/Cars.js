@@ -1,5 +1,6 @@
 import React from "react"
 import {Container, Col, Row, Card, Button} from "react-bootstrap"
+import { Link } from "react-router-dom"
 import ContextData from "../../context/Data/ContextData"
 import NET from './../../network'
 
@@ -24,6 +25,15 @@ const Cars = () => {
     fetchCars()
   }, [])
 
+  // Функція для отримання першого фото
+const getFirstPhoto = (car) => {
+  if (!car.photos || !car.photos.photo1 || car.photos.photo1.trim() === "") {
+    return "https://t4.ftcdn.net/jpg/01/21/53/81/360_F_121538146_ZpKn9IVqDh972zdUfrJou9DahQcUvLgK.jpg";
+  }
+  
+  return car.photos.photo1;
+};
+
   return (
     <Container className="h-100">
       <Row className="justify-content-md-center">
@@ -33,8 +43,12 @@ const Cars = () => {
               <Card style={{ height: '100%' }}>
                 <Card.Img 
                   variant="top" 
-                  src="https://cdn3.riastatic.com/photosnew/auto/photo/bmw_x6__598829138hd.webp" 
+                  src={getFirstPhoto(car)}  // ← Використовуємо функцію
                   style={{ height: '200px', objectFit: 'cover' }}
+                  onError={(e) => {
+                    // Якщо фото не завантажилось - ставимо дефолтне
+                    e.target.src = "https://cdn3.riastatic.com/photosnew/auto/photo/bmw_x6__598829138hd.webp";
+                  }}
                 />
                 <Card.Body className="d-flex flex-column">
                   <Card.Title>
@@ -48,7 +62,12 @@ const Cars = () => {
                       ? `${car.description.substring(0, 100)}...` 
                       : car.description}
                   </Card.Text>
-                  <Button variant="primary" className="mt-auto">
+                  <Button 
+                    as={Link} 
+                    to={`/car/${car.id}`}
+                    variant="primary" 
+                    className="mt-auto"
+                  >
                     Розгорнути об'яву
                   </Button>
                 </Card.Body>
